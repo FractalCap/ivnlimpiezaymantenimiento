@@ -5,8 +5,8 @@
 //  dejarla aquí. NUNCA pegues aquí la "secret key" ni la "service_role".
 // =====================================================================
 window.IVN_CONFIG = {
-  supabaseUrl: 'https://TU-PROYECTO.supabase.co',
-  supabaseAnonKey: 'PEGA_AQUI_TU_PUBLISHABLE_KEY',
+  supabaseUrl: 'https://epdikabnaacoyupagzvm.supabase.co',
+  supabaseAnonKey: 'sb_publishable_Y_1tgUZ_MJqlW49syZMicg_nkMQDnaP',
   // WhatsApp por defecto (se puede cambiar desde el panel)
   whatsapp: '56973789211'
 };
