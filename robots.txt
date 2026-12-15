@@ -1,0 +1,21 @@
+# Buscadores y asistentes de IA: pueden leer todo el sitio, menos el panel
+User-agent: *
+Allow: /
+Disallow: /admin.html
+
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+Allow: /
+Disallow: /admin.html
+
+# Cambia TU-DOMINIO.cl por el dominio real del sitio
+Sitemap: https://TU-DOMINIO.cl/sitemap.xml

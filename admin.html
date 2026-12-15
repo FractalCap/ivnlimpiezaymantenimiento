@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel de administración | IVN Limpieza y Mantención</title>
+<meta name="claude:search" content="Panel de administración de IVN Limpieza y Mantención. Muestra visitas, visitantes, clics a WhatsApp y de qué red social llegan, y permite cambiar precios, fotos, logo y datos de contacto del sitio. Tablero tipo dashboard con gráfico diario y tablas.">
+<link rel="icon" type="image/png" href="logo-ivn.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="admin.js" defer></script>
+</head>
+<body class="admin-body">
+<div class="admin-orbs" aria-hidden="true">
+  <div class="orb" style="width:620px;height:620px;background:#13B3AD;opacity:.2;top:-240px;right:-160px"></div>
+  <div class="orb" style="width:460px;height:460px;background:#183F72;opacity:.1;bottom:-160px;left:-160px"></div>
+  <div class="orb" style="width:360px;height:360px;background:#F2C230;opacity:.12;top:40%;left:45%"></div>
+</div>
+
+<p id="demo-banner" class="demo-banner" hidden><strong>Modo demostración.</strong> Todo empieza en cero y los cambios se guardan solo en este navegador. Para el sitio real, conecta Supabase (pasos en LEEME.md). <button type="button" id="demo-reset" class="demo-reset">Reiniciar demostración</button></p>
+
+<main id="login-view" class="login-wrap" hidden>
+  <form id="login-form" class="login-card glass" novalidate>
+    <img src="logo-ivn.png" alt="Logo de IVN Limpieza y Mantención">
+    <div>
+      <h1>Panel de administración</h1>
+      <p class="muted">IVN Limpieza y Mantención</p>
+    </div>
+    <label class="field">Correo
+      <input type="email" id="login-email" autocomplete="username" required>
+    </label>
+    <label class="field">Contraseña
+      <input type="password" id="login-pass" autocomplete="current-password" required>
+    </label>
+    <p id="login-error" class="form-error" role="alert" hidden></p>
+    <button class="btn btn-primary" type="submit" id="login-btn">Ingresar</button>
+    <a href="index.html">← Volver al sitio</a>
+  </form>
+</main>
+
+<div id="app-view" hidden>
+  <header class="admin-header">
+    <div class="container admin-header-inner">
+      <a class="brand" href="index.html">
+        <img src="logo-ivn.png" alt="Logo de IVN Limpieza y Mantención">
+        <span class="brand-name"><strong>Panel IVN</strong><span>Ver sitio →</span></span>
+      </a>
+      <nav class="tabs" role="tablist" aria-label="Secciones del panel">
+        <button type="button" role="tab" id="tb-visitas" aria-controls="visitas" aria-selected="true">Visitas</button>
+        <button type="button" role="tab" id="tb-precios" aria-controls="precios" aria-selected="false">Precios y servicios</button>
+        <button type="button" role="tab" id="tb-textos" aria-controls="textos" aria-selected="false">Quiénes somos</button>
+        <button type="button" role="tab" id="tb-imagenes" aria-controls="imagenes" aria-selected="false">Imágenes del sitio</button>
+        <button type="button" role="tab" id="tb-contacto" aria-controls="contacto" aria-selected="false">Contacto y zona</button>
+      </nav>
+      <div class="admin-user"><span id="user-email"></span><button type="button" class="btn-ghost" id="logout">Salir</button></div>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+
+    <!-- ===================== VISITAS ===================== -->
+    <section id="visitas" role="tabpanel" aria-labelledby="tb-visitas">
+      <div class="panel-head">
+        <div>
+          <h1>Visitas</h1>
+          <p class="muted">Cuántas personas visitan la página, de dónde llegan y cuántas te escriben por WhatsApp.</p>
+        </div>
+        <div class="actions">
+          <div class="segmented" role="group" aria-label="Período">
+            <button type="button" data-days="7" aria-pressed="false">7 días</button>
+            <button type="button" data-days="30" aria-pressed="true">30 días</button>
+            <button type="button" data-days="90" aria-pressed="false">90 días</button>
+          </div>
+          <button type="button" class="btn-ghost" id="refresh-stats">Actualizar</button>
+        </div>
+      </div>
+      <p id="stats-error" class="form-error" role="alert" hidden></p>
+      <div id="stats-body">
+        <div class="kpis">
+          <div class="kpi"><span class="kpi-label">Visitas</span><span class="kpi-value" id="k-views">—</span><span class="kpi-delta" id="d-views"></span></div>
+          <div class="kpi"><span class="kpi-label">Visitantes únicos</span><span class="kpi-value" id="k-visitors">—</span><span class="kpi-delta" id="d-visitors"></span></div>
+          <div class="kpi"><span class="kpi-label">Clics a WhatsApp</span><span class="kpi-value" id="k-clicks">—</span><span class="kpi-delta" id="d-clicks"></span></div>
+          <div class="kpi"><span class="kpi-label">Tasa de contacto</span><span class="kpi-value" id="k-rate">—</span><span class="kpi-delta" id="d-rate"></span></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-head">
+            <h2>Visitas y clics a WhatsApp por día</h2>
+            <div class="legend"><span><i style="background:#0B9A91"></i>Visitas</span><span><i style="background:#E8662A"></i>Clics a WhatsApp</span></div>
+          </div>
+          <div id="trend-chart" class="chart" tabindex="0" aria-label="Gráfico de visitas y clics por día. Usa las flechas para recorrer los días."></div>
+          <details class="data-table"><summary>Ver datos en tabla</summary><div id="trend-table"></div></details>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel-card">
+            <h2>¿De dónde vienen?</h2>
+            <p class="muted small">Red social o sitio desde el que llegó cada visita.</p>
+            <div id="sources"></div>
+          </div>
+          <div class="panel-card">
+            <h2>Páginas más vistas</h2>
+            <p class="muted small">Qué páginas del sitio se visitan más.</p>
+            <div id="pages"></div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="panel-card"><h2>Dispositivos</h2><div id="devices"></div></div>
+          <div class="panel-card"><h2>Botones de WhatsApp más usados</h2><div id="buttons"></div></div>
+          <div class="panel-card"><h2>Campañas</h2><p class="muted small">Visitas que llegaron desde anuncios o enlaces de campaña.</p><div id="campaigns"></div></div>
+        </div>
+
+        <p class="tip"><strong>Nota:</strong> Instagram y TikTok muchas veces no informan de dónde viene la visita, y esta aparece como «Directo». Las visitas se guardan de forma anónima: no se registra la IP ni datos personales.</p>
+      </div>
+    </section>
+
+    <!-- ===================== PRECIOS ===================== -->
+    <section id="precios" role="tabpanel" aria-labelledby="tb-precios" hidden>
+      <div class="panel-head">
+        <div>
+          <h1>Precios y servicios</h1>
+          <p class="muted">Cambia nombres, descripciones y precios, agrega ítems nuevos u oculta los que no ofreces. Deja un precio vacío para mostrar «Consultar» o «Precio según cotización». Las fotos se guardan al subirlas; todo lo demás, con el botón Guardar.</p>
+        </div>
+        <div class="actions">
+          <span id="prices-status" class="status" role="status"></span>
+          <button type="button" class="btn btn-primary btn-sm" id="save-prices" disabled>Guardar cambios</button>
+        </div>
+      </div>
+      <p id="prices-error" class="form-error" role="alert" hidden></p>
+      <div id="services-list" class="services-list"></div>
+    </section>
+
+    <!-- ===================== TEXTOS ===================== -->
+    <section id="textos" role="tabpanel" aria-labelledby="tb-textos" hidden>
+      <div class="panel-head">
+        <div>
+          <h1>Quiénes somos, misión y visión</h1>
+          <p class="muted">Estos textos aparecen en la sección «¿Quiénes somos?» de la portada.</p>
+        </div>
+        <div class="actions">
+          <span id="texts-status" class="status" role="status"></span>
+          <button type="button" class="btn btn-primary btn-sm" id="save-texts">Guardar cambios</button>
+        </div>
+      </div>
+      <p id="texts-error" class="form-error" role="alert" hidden></p>
+      <div class="panel-card">
+        <div class="form-grid">
+          <label class="field" style="grid-column:1/-1">¿Quiénes somos?
+            <textarea id="f-about" maxlength="800"></textarea>
+          </label>
+          <label class="field" style="grid-column:1/-1">Misión
+            <textarea id="f-mission" maxlength="800"></textarea>
+          </label>
+          <label class="field" style="grid-column:1/-1">Visión
+            <textarea id="f-vision" maxlength="800"></textarea>
+            <small>Si dejas un texto vacío, se vuelve a mostrar el original.</small>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== IMÁGENES ===================== -->
+    <section id="imagenes" role="tabpanel" aria-labelledby="tb-imagenes" hidden>
+      <div class="panel-head">
+        <div>
+          <h1>Imágenes del sitio</h1>
+          <p class="muted">Cambia el logo y la imagen principal de la portada. Se optimizan automáticamente al subirlas.</p>
+        </div>
+      </div>
+      <div class="img-cards">
+        <div class="panel-card img-card">
+          <h2>Logo</h2>
+          <div class="img-preview logo"><img id="prev-logo" src="logo-ivn.png" alt="Vista previa del logo"></div>
+          <div class="img-actions">
+            <label class="btn btn-primary btn-sm file-btn">Subir nuevo logo<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-setting-upload="logo_url"></label>
+            <button type="button" class="btn-ghost" data-setting-reset="logo_url">Usar el original</button>
+          </div>
+          <p class="muted small">Recomendado: PNG con fondo transparente, cuadrado.</p>
+        </div>
+        <div class="panel-card img-card">
+          <h2>Imagen principal (portada)</h2>
+          <div class="img-preview hero" id="prev-hero-box"><img id="prev-hero" src="casa-ivn-3d-720.webp" alt="Vista previa de la imagen principal"></div>
+          <div class="img-actions">
+            <label class="btn btn-primary btn-sm file-btn">Subir foto<input type="file" accept="image/png,image/jpeg,image/webp" data-setting-upload="hero_image_url"></label>
+            <button type="button" class="btn-ghost" data-setting-reset="hero_image_url">Volver a la casa 3D</button>
+          </div>
+          <p class="muted small">Recomendado: foto horizontal o cuadrada de un espacio limpio, mínimo 1200 px.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CONTACTO ===================== -->
+    <section id="contacto" role="tabpanel" aria-labelledby="tb-contacto" hidden>
+      <div class="panel-head">
+        <div>
+          <h1>Contacto y zona de atención</h1>
+          <p class="muted">Estos datos se usan en todos los botones de WhatsApp y en los textos del sitio.</p>
+        </div>
+        <div class="actions">
+          <span id="settings-status" class="status" role="status"></span>
+          <button type="button" class="btn btn-primary btn-sm" id="save-settings">Guardar cambios</button>
+        </div>
+      </div>
+      <p id="settings-error" class="form-error" role="alert" hidden></p>
+      <div class="stack">
+        <div class="panel-card">
+          <div class="form-grid">
+            <label class="field">Número de WhatsApp
+              <input type="tel" id="f-whatsapp" placeholder="+56 9 1234 5678" autocomplete="off">
+              <small>Con código de país. Ejemplo: +56 9 1234 5678</small>
+              <span class="form-warn" id="wa-warn" hidden></span>
+            </label>
+            <label class="field">Correo
+              <input type="email" id="f-email" placeholder="nombre@correo.cl" autocomplete="off" maxlength="120">
+              <small>Se muestra en Contacto y al pie de la página.</small>
+            </label>
+            <label class="field">Ciudad
+              <input type="text" id="f-city" placeholder="Ej: Talca" maxlength="60">
+              <small>Aparece en títulos y textos. Vacío = «Talca».</small>
+            </label>
+            <label class="field" style="grid-column:1/-1">Zona o comunas donde atienden
+              <input type="text" id="f-comunas" placeholder="Ej: Talca y alrededores" maxlength="300">
+              <small>Sepáralas con comas.</small>
+            </label>
+            <label class="field" style="grid-column:1/-1">Mensaje que se escribe solo al abrir WhatsApp
+              <textarea id="f-message" maxlength="300"></textarea>
+              <small>Los botones de cada servicio ya traen su propio mensaje (ej: «quiero cotizar una limpieza profunda de baño»).</small>
+            </label>
+          </div>
+          <p class="muted small" style="margin-top:12px">Probar: <a id="wa-test" href="#" target="_blank" rel="noopener">abrir WhatsApp con este número</a></p>
+        </div>
+        <div class="panel-card">
+          <h2>Tus propias visitas</h2>
+          <label class="switch" style="margin-top:10px"><input type="checkbox" id="no-track"><span>No contar mis visitas desde este navegador. Actívalo en tu celular y computador para que tus propias visitas no inflen las estadísticas.</span></label>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

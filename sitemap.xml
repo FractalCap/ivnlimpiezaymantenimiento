@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Cambia TU-DOMINIO.cl por el dominio real del sitio -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://TU-DOMINIO.cl/</loc><lastmod>2026-12-15</lastmod><priority>1.0</priority></url>
+  <url><loc>https://TU-DOMINIO.cl/blog-precios-limpieza-de-casas-talca.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://TU-DOMINIO.cl/blog-aseo-a-domicilio-talca.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://TU-DOMINIO.cl/blog-limpieza-entrega-de-arriendo-talca.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://TU-DOMINIO.cl/blog-limpieza-rapida-o-profunda.html</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://TU-DOMINIO.cl/blog-aseo-profundo-cocina-y-bano.html</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://TU-DOMINIO.cl/blog-aseo-de-oficinas.html</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+</urlset>
