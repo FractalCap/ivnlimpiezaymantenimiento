@@ -130,6 +130,9 @@
 .svc-preview { margin: 0; font-size: 13px; color: var(--text-soft); }
 .svc-preview b { color: var(--ink); }
 .svc-actions { display: flex; flex-direction: column; gap: 8px; flex: none; }
+.rv-stars { color: #A87500; font-size: 18px; letter-spacing: 2px; }
+.rv-text { margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink); overflow-wrap: anywhere; }
+.svc-row.is-off .rv-text, .svc-row.is-off .rv-stars { opacity: .55; }
 .file-btn { position: relative; overflow: hidden; }
 .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 @media (max-width: 640px) {

@@ -12,6 +12,7 @@ Todo está en esta carpeta, sin subcarpetas. Se sube tal cual a Netlify.
 | `admin.html` | Panel: visitas, precios, fotos y contacto |
 | `config.js` | **Aquí van tus datos de Supabase** |
 | `supabase-setup.sql` | Crea la base de datos (se pega en Supabase) |
+| `supabase-resenas.sql` | Activa las reseñas de clientes (se pega en Supabase después del anterior) |
 | `site.js` / `admin.js` | Funcionamiento del sitio y del panel |
 | `styles.css` / `admin.css` | Diseño |
 | `sitemap.xml` / `robots.txt` | Para Google |
@@ -36,6 +37,7 @@ Acceso directo al panel: `tusitio.cl/admin.html` o `tusitio.cl/#panel`.
    on conflict (user_id) do nothing;
    ```
 5. En **Authentication**, desactiva la opción que permite que usuarios nuevos se registren solos. Así solo tú entras al panel.
+6. Para activar las reseñas, pega todo `supabase-resenas.sql` en otra consulta del SQL Editor → **Run**. Hasta que lo hagas, la sección de reseñas no aparece en la web.
 
 ## 2. Conectar el sitio
 
@@ -53,6 +55,7 @@ Abre `tusitio.cl/admin.html` e ingresa con tu usuario:
 - **Contacto y zona**: número de WhatsApp (+56 9…), correo, ciudad y comunas. Con esto se activan todos los botones de WhatsApp.
 - **Precios y servicios**: nombre, descripción, precio (vacío = «Consultar») y foto de cada ítem. Con **+ Agregar** sumas planes, extras o áreas nuevas, y con **Mostrar en el sitio** ocultas lo que no ofreces.
 - **Quiénes somos**: textos de ¿Quiénes somos?, Misión y Visión.
+- **Reseñas**: oculta o elimina reseñas. Se publican solas cuando alguien las escribe, una por persona (por navegador). Para pedirlas, manda la dirección de tu web terminada en `#resenas`.
 - **Imágenes del sitio**: logo y foto principal de la portada.
 - Activa **«No contar mis visitas»** en tu celular y computador.
 

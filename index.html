@@ -43,6 +43,7 @@
       <a href="#precios">Precios</a>
       <a href="#limpieza-profunda">Limpieza profunda</a>
       <a href="#nosotros">Nosotros</a>
+      <a href="#resenas" data-reviews-link hidden>Reseñas</a>
       <a href="#blog">Blog</a>
       <a href="#contacto">Contacto</a>
     </nav>
@@ -370,6 +371,44 @@
   </div>
 </section>
 
+<section id="resenas" class="section section-white" hidden>
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Reseñas</p>
+      <h2 class="h2">Lo que opinan nuestros clientes</h2>
+      <p id="rv-summary" class="rv-summary"></p>
+      <button type="button" class="btn btn-primary" id="rv-open" aria-expanded="false" aria-controls="rv-form">Agregar mi reseña</button>
+      <p id="rv-done" class="rv-done" role="status" tabindex="-1" hidden></p>
+    </div>
+    <form id="rv-form" class="rv-form" novalidate hidden>
+      <label class="rv-field">Tu nombre
+        <input type="text" id="rv-name" maxlength="60" autocomplete="name" required>
+      </label>
+      <fieldset class="rv-field rv-stars-input">
+        <legend>Tu puntuación</legend>
+        <div class="rv-stars-row">
+          <label><input class="visually-hidden" type="radio" name="rating" value="1" required><svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><span class="visually-hidden">1 estrella</span></label>
+          <label><input class="visually-hidden" type="radio" name="rating" value="2" required><svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><span class="visually-hidden">2 estrellas</span></label>
+          <label><input class="visually-hidden" type="radio" name="rating" value="3" required><svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><span class="visually-hidden">3 estrellas</span></label>
+          <label><input class="visually-hidden" type="radio" name="rating" value="4" required><svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><span class="visually-hidden">4 estrellas</span></label>
+          <label><input class="visually-hidden" type="radio" name="rating" value="5" required><svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><span class="visually-hidden">5 estrellas</span></label>
+        </div>
+      </fieldset>
+      <label class="rv-field">Tu opinión
+        <textarea id="rv-comment" maxlength="600" rows="4" required></textarea>
+      </label>
+      <p id="rv-error" class="rv-error" role="alert" hidden></p>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary" id="rv-send">Publicar mi reseña</button>
+        <button type="button" class="btn btn-glass" id="rv-cancel">Cancelar</button>
+      </div>
+      <p class="rv-note">Tu nombre y tu opinión se verán en esta página. Puedes dejar una sola reseña.</p>
+    </form>
+    <div id="rv-list" class="rv-list"></div>
+    <button type="button" class="btn btn-glass rv-more" id="rv-more" hidden>Ver más reseñas</button>
+  </div>
+</section>
+
 <section id="preguntas" class="section section-tint">
   <div class="container">
     <div class="section-head">
@@ -514,6 +553,7 @@
         <a href="#limpieza-profunda">Limpieza por área</a>
         <a href="#cotizar">Cómo cotizar</a>
         <a href="#nosotros">¿Quiénes somos?</a>
+        <a href="#resenas" data-reviews-link hidden>Reseñas de clientes</a>
       </nav>
       <nav class="footer-col" aria-label="Blog">
         <span class="eyebrow">Blog</span>

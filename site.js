@@ -379,16 +379,151 @@
     }).catch(function () { /* si falla, el sitio sigue funcionando con su contenido base */ });
   }
 
+  /* ---------- reseñas ---------- */
+  var REVIEWS_STEP = 6, reviewsShown = REVIEWS_STEP, reviews = [];
+  var REVIEW_ERRORS = {
+    datos_invalidos: 'Revisa tu nombre, tu puntuación y tu opinión.',
+    sin_enlaces: 'La reseña no puede llevar enlaces. Quítalos y vuelve a publicarla.',
+    ya_existe: 'Ya dejaste tu reseña. Solo se puede publicar una por persona.',
+    muchas_resenas: 'Estamos recibiendo muchas reseñas. Inténtalo de nuevo en una hora.'
+  };
+  function byId(id) { return document.getElementById(id); }
+  function make(tag, cls, txt) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt) n.textContent = txt;
+    return n;
+  }
+  function starRow(n) {
+    var row = make('div', 'rv-stars'), model = document.querySelector('.rv-stars-row svg');
+    row.setAttribute('role', 'img');
+    row.setAttribute('aria-label', n + ' de 5 estrellas');
+    for (var i = 1; i <= 5; i++) {
+      var st = model.cloneNode(true);
+      st.setAttribute('width', 22); st.setAttribute('height', 22);
+      if (i > n) st.setAttribute('class', 'off');
+      row.appendChild(st);
+    }
+    return row;
+  }
+  function reviewDate(v) {
+    try { return new Date(v).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; }
+  }
+  function renderReviews() {
+    var list = byId('rv-list'), n = reviews.length;
+    list.textContent = '';
+    reviews.slice(0, reviewsShown).forEach(function (r) {
+      var card = make('article', 'rv-card'), foot = make('footer');
+      card.appendChild(starRow(Number(r.rating)));
+      card.appendChild(make('blockquote', '', r.comment));
+      foot.appendChild(make('strong', '', r.name));
+      foot.appendChild(document.createTextNode(reviewDate(r.created_at)));
+      card.appendChild(foot);
+      list.appendChild(card);
+    });
+    byId('rv-more').hidden = n <= reviewsShown;
+    var sum = byId('rv-summary');
+    sum.textContent = '';
+    if (n) {
+      var avg = reviews.reduce(function (t, r) { return t + Number(r.rating); }, 0) / n;
+      sum.appendChild(make('strong', '', avg.toFixed(1).replace('.', ',') + ' de 5'));
+      sum.appendChild(document.createTextNode(' · ' + n + (n === 1 ? ' reseña' : ' reseñas')));
+    } else sum.textContent = '¿Ya limpiamos tu casa u oficina? Cuéntanos cómo te fue.';
+    // Si ya publicó desde este navegador, no se le vuelve a ofrecer el botón.
+    var mine = LS && LS.getItem('ivn_my_review');
+    var done = reviews.some(function (r) { return r.id === mine; });
+    byId('rv-open').hidden = done || !byId('rv-form').hidden;
+    var msg = byId('rv-done');
+    msg.hidden = !done;
+    if (done) msg.textContent = '¡Gracias! Tu reseña ya está publicada.';
+  }
+  function fetchReviews() {
+    if (!CONFIGURED) return Promise.resolve((readJSON(LS, 'ivn_demo_reviews') || []).filter(function (r) { return r.visible !== false; }));
+    return get('reviews?select=id,created_at,name,rating,comment&visible=is.true&order=created_at.desc&limit=500');
+  }
+  function loadReviews() {
+    var box = byId('resenas');
+    if (!box) return Promise.resolve();
+    return fetchReviews().then(function (list) {
+      var first = box.hidden;
+      reviews = list;
+      box.hidden = false;
+      [].forEach.call(document.querySelectorAll('[data-reviews-link]'), function (a) { a.hidden = false; });
+      renderReviews();
+      if (first && location.hash === '#resenas') box.scrollIntoView();
+    }).catch(function () { /* sin la tabla de reseñas o sin conexión, la sección no se muestra */ });
+  }
+  function postReview(body) {
+    if (!CONFIGURED) {
+      var all = readJSON(LS, 'ivn_demo_reviews') || [];
+      if (all.some(function (r) { return r.visitor_id === body.p_visitor; })) return Promise.reject(new Error('ya_existe'));
+      var row = { id: uuid(), created_at: new Date().toISOString(), visitor_id: body.p_visitor, name: body.p_name, rating: body.p_rating, comment: body.p_comment, visible: true };
+      writeJSON(LS, 'ivn_demo_reviews', [row].concat(all));
+      return Promise.resolve(row.id);
+    }
+    return fetch(API + '/rest/v1/rpc/add_review', { method: 'POST', headers: headers(), body: JSON.stringify(body) }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) throw new Error(d && d.message);
+        return d;
+      });
+    });
+  }
+  function initReviews() {
+    var form = byId('rv-form'), open = byId('rv-open'), send = byId('rv-send');
+    if (!form) return;
+    function fail(msg, field) {
+      byId('rv-error').textContent = msg || '';
+      byId('rv-error').hidden = !msg;
+      if (field) field.focus();
+    }
+    function toggle(on) {
+      form.hidden = !on;
+      open.setAttribute('aria-expanded', String(on));
+      fail('');
+      renderReviews();
+    }
+    open.addEventListener('click', function () { toggle(true); byId('rv-name').focus(); });
+    byId('rv-cancel').addEventListener('click', function () { toggle(false); open.focus(); });
+    byId('rv-more').addEventListener('click', function () { reviewsShown += REVIEWS_STEP; renderReviews(); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (send.disabled) return;
+      var clean = function (id) { return byId(id).value.replace(/\s+/g, ' ').trim(); };
+      var name = clean('rv-name'), comment = clean('rv-comment'), star = form.querySelector('[name="rating"]:checked');
+      if (name.length < 2) return fail('Escribe tu nombre.', byId('rv-name'));
+      if (!star) return fail('Elige cuántas estrellas nos das.', form.querySelector('[name="rating"]'));
+      if (comment.length < 5) return fail('Cuéntanos un poco más sobre tu experiencia.', byId('rv-comment'));
+      if (/https?:\/\/|www\./i.test(name + ' ' + comment)) return fail(REVIEW_ERRORS.sin_enlaces);
+      fail('');
+      send.disabled = true; send.textContent = 'Publicando…';
+      postReview({ p_visitor: visitorId(), p_name: name, p_rating: Number(star.value), p_comment: comment }).then(function (id) {
+        try { if (LS) LS.setItem('ivn_my_review', id); } catch (err) {}
+        form.reset();
+        form.hidden = true;
+        reviews = [{ id: id, created_at: new Date().toISOString(), name: name, rating: Number(star.value), comment: comment }].concat(reviews);
+        renderReviews();
+        byId('rv-open').hidden = true;
+        byId('rv-done').hidden = false;
+        byId('rv-done').textContent = '¡Gracias! Tu reseña ya está publicada.';
+        byId('rv-done').focus();
+      }).catch(function (err) {
+        fail(REVIEW_ERRORS[err && err.message] || 'No se pudo publicar. Revisa tu conexión e inténtalo de nuevo.');
+      }).then(function () { send.disabled = false; send.textContent = 'Publicar mi reseña'; });
+    });
+  }
+
   function init() {
     // Acceso directo al panel: tusitio.cl/#panel
     if (location.hash === '#panel') { location.replace('admin.html'); return; }
     window.addEventListener('hashchange', function () { if (location.hash === '#panel') location.replace('admin.html'); });
     // Modo demostración: si cambias precios o fotos en el panel (otra pestaña), se ven al instante aquí.
-    window.addEventListener('storage', function (e) { if (!CONFIGURED && e.key && e.key.indexOf('ivn_demo_') === 0) loadContent(); });
+    window.addEventListener('storage', function (e) { if (!CONFIGURED && e.key && e.key.indexOf('ivn_demo_') === 0) { loadContent(); loadReviews(); } });
     var y = document.querySelectorAll('[data-year]');
     for (var i = 0; i < y.length; i++) y[i].textContent = new Date().getFullYear();
     setCanonical();
     loadContent();
+    initReviews();
+    loadReviews();
     send('page_view');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

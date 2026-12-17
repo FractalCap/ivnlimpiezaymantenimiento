@@ -200,6 +200,7 @@
     loadStats(30);
     loadServices();
     loadSettings();
+    loadReviews();
   }
   function enter(session) {
     return sb.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle().then(function (res) {
@@ -254,7 +255,7 @@
       });
     });
     var initial = (location.hash || '').replace(/^#\/?/, '');
-    selectTab(['visitas', 'precios', 'textos', 'imagenes', 'contacto'].indexOf(initial) !== -1 ? initial : 'visitas');
+    selectTab(['visitas', 'precios', 'textos', 'resenas', 'imagenes', 'contacto'].indexOf(initial) !== -1 ? initial : 'visitas');
   }
 
   /* ================= Estadísticas ================= */
@@ -817,11 +818,67 @@
     });
   });
 
+  /* ================= Reseñas ================= */
+  var reviews = [];
+  var DF_FULL = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
+  function loadReviews() {
+    var p = DEMO ? Promise.resolve({ data: lsGet('ivn_demo_reviews') || [] })
+      : sb.from('reviews').select('id,created_at,name,rating,comment,visible').order('created_at', { ascending: false });
+    return p.then(function (res) {
+      if (res.error) throw res.error;
+      reviews = res.data || [];
+      showError('#reviews-error', '');
+      renderReviews();
+    }).catch(function (err) {
+      var missing = err && (err.code === 'PGRST205' || err.code === '42P01');
+      showError('#reviews-error', missing ? 'Falta activar las reseñas: ejecuta el archivo supabase-resenas.sql en Supabase → SQL Editor.' : 'No se pudieron cargar las reseñas. ' + (err.message || ''));
+    });
+  }
+  function changeReview(r, patch) { // patch = null elimina
+    if (DEMO) {
+      var next = patch ? reviews.map(function (x) { return x === r ? Object.assign({}, x, patch) : x; }) : reviews.filter(function (x) { return x !== r; });
+      return lsSet('ivn_demo_reviews', next) ? Promise.resolve() : Promise.reject(new Error(QUOTA_MSG));
+    }
+    var t = sb.from('reviews');
+    return (patch ? t.update(patch) : t.delete()).eq('id', r.id).select('id').then(function (res) {
+      if (res.error) throw res.error;
+      if (!res.data || !res.data.length) throw new Error('Tu usuario no tiene permiso para cambiar reseñas.');
+    });
+  }
+  function renderReviews() {
+    var box = $('#reviews-list');
+    box.textContent = '';
+    if (!reviews.length) { box.appendChild(el('p', { class: 'muted', text: 'Todavía no hay reseñas.' })); return; }
+    reviews.forEach(function (r) {
+      var check = el('input', { type: 'checkbox', checked: r.visible !== false, onchange: function () {
+        var on = check.checked;
+        check.disabled = true;
+        changeReview(r, { visible: on }).then(function () { toast(on ? 'La reseña ya se ve en el sitio.' : 'Reseña oculta.'); return loadReviews(); })
+          .catch(function (err) { check.checked = !on; check.disabled = false; toast('No se pudo guardar: ' + (err.message || err), true); });
+      } });
+      var del = el('button', { type: 'button', class: 'btn-ghost svc-del', text: 'Eliminar', onclick: function () {
+        if (!window.confirm('¿Eliminar la reseña de «' + r.name + '»? No se puede deshacer y esa persona podrá escribir otra. Si solo quieres que no se vea, desmarca «Mostrar en el sitio».')) return;
+        del.disabled = true;
+        changeReview(r, null).then(function () { toast('Reseña eliminada.'); return loadReviews(); })
+          .catch(function (err) { del.disabled = false; toast('No se pudo eliminar: ' + (err.message || err), true); });
+      } });
+      box.appendChild(el('article', { class: 'svc-row' + (r.visible === false ? ' is-off' : '') },
+        el('div', { class: 'svc-main' },
+          el('div', { class: 'svc-title' }, el('strong', { text: r.name }),
+            el('span', { class: 'rv-stars', role: 'img', 'aria-label': r.rating + ' de 5 estrellas', text: '★★★★★'.slice(0, r.rating) + '☆☆☆☆☆'.slice(0, 5 - r.rating) }),
+            el('label', { class: 'svc-show' }, check, 'Mostrar en el sitio')),
+          el('p', { class: 'rv-text', text: r.comment }),
+          el('p', { class: 'svc-preview', text: DF_FULL.format(new Date(r.created_at)) })),
+        el('div', { class: 'svc-actions' }, del)));
+    });
+  }
+  $('#reload-reviews').addEventListener('click', loadReviews);
+
   /* ================= Inicio ================= */
   if (DEMO) {
     $('#demo-banner').hidden = false;
     $('#demo-reset').addEventListener('click', function () {
-      ['ivn_demo_events', 'ivn_demo_settings', 'ivn_demo_services', 'ivn_visitor'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      ['ivn_demo_events', 'ivn_demo_settings', 'ivn_demo_services', 'ivn_demo_reviews', 'ivn_my_review', 'ivn_visitor'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
       dirty = {};
       location.reload();
     });

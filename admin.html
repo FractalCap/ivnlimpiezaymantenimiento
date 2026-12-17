@@ -55,6 +55,7 @@
         <button type="button" role="tab" id="tb-visitas" aria-controls="visitas" aria-selected="true">Visitas</button>
         <button type="button" role="tab" id="tb-precios" aria-controls="precios" aria-selected="false">Precios y servicios</button>
         <button type="button" role="tab" id="tb-textos" aria-controls="textos" aria-selected="false">Quiénes somos</button>
+        <button type="button" role="tab" id="tb-resenas" aria-controls="resenas" aria-selected="false">Reseñas</button>
         <button type="button" role="tab" id="tb-imagenes" aria-controls="imagenes" aria-selected="false">Imágenes del sitio</button>
         <button type="button" role="tab" id="tb-contacto" aria-controls="contacto" aria-selected="false">Contacto y zona</button>
       </nav>
@@ -164,6 +165,20 @@
           </label>
         </div>
       </div>
+    </section>
+
+    <!-- ===================== RESEÑAS ===================== -->
+    <section id="resenas" role="tabpanel" aria-labelledby="tb-resenas" hidden>
+      <div class="panel-head">
+        <div>
+          <h1>Reseñas</h1>
+          <p class="muted">Las reseñas se publican solas cuando alguien las escribe. Desmarca «Mostrar en el sitio» para ocultar una. Los cambios se guardan al instante.</p>
+        </div>
+        <div class="actions"><button type="button" class="btn-ghost" id="reload-reviews">Actualizar</button></div>
+      </div>
+      <p id="reviews-error" class="form-error" role="alert" hidden></p>
+      <div id="reviews-list" class="services-list"></div>
+      <p class="tip"><strong>Para pedir reseñas:</strong> manda a tus clientes la dirección de tu web terminada en <code>#resenas</code>. Se abre directo en esa sección.</p>
     </section>
 
     <!-- ===================== IMÁGENES ===================== -->
